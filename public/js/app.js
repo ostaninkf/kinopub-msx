@@ -43,12 +43,44 @@
             if (cb) { cb(m); } return m;
         }
         Api.requestDeviceCode(function (err, code) {
+            if (err && err.error === "http_0") { diagScreen(cb); return; }
             var screen = err ? errScreen(err) : UI.buildAuth(code);
             if (!err) { startAuthPolling(code); }
             if (cb) { cb(screen); } else { try { TVX().showContent(screen); } catch (e) {} }
         });
         // return a transient "loading" screen for the synchronous path
         return UI.message("Активация…", "Получаем код устройства…");
+    }
+
+
+    // DIAG: which hosts can the TV browser reach? (status 0 = no response / TLS / blocked)
+    function diagScreen(cb) {
+        var probes = [
+            ["service-kp (LE X2)", "https://api.service-kp.com/v1/types"],
+            ["srvkp (LE X2)", "https://api.srvkp.com/v1/types"],
+            ["github.io (LE X1)", "https://ostaninkf.github.io/kinopub-msx/public/start.json"],
+            ["msx.benzac.de (LE X2)", "https://msx.benzac.de/info/start.json"],
+            ["cloudflare", "https://cloudflare.com/cdn-cgi/trace"],
+            ["http service-kp", "http://api.service-kp.com/v1/types"]
+        ];
+        var res = [], left = probes.length;
+        function one(p) {
+            var x, t0 = new Date().getTime();
+            try { x = new XMLHttpRequest(); x.open("GET", p[1], true); x.timeout = 15000; } catch (e) { fin(p[0] + ": open " + e); return; }
+            x.onreadystatechange = function () { if (x.readyState === 4) { fin(p[0] + ": " + x.status + " (" + (new Date().getTime() - t0) + " ms)"); } };
+            x.ontimeout = function () { fin(p[0] + ": timeout"); };
+            try { x.send(null); } catch (e2) { fin(p[0] + ": send " + e2); }
+        }
+        function fin(line) {
+            res.push(line); left--;
+            if (left === 0) {
+                var m = UI.message("Диагностика сети", res.join("{br}") + "{br}UA: " + navigator.userAgent.slice(0, 120),
+                    { button: { label: "Повторить", action: UI.actions.req("home") } });
+                try { m.pages[0].items[0].layout = "0,0,12,5"; m.pages[0].items[1].layout = "0,5,4,1"; } catch (e3) {}
+                if (cb) { cb(m); } else { try { TVX().showContent(m); } catch (e) {} }
+            }
+        }
+        for (var i = 0; i < probes.length; i++) { one(probes[i]); }
     }
 
     function stopAuthPolling() {
