@@ -43,7 +43,7 @@
             if (cb) { cb(m); } return m;
         }
         Api.requestDeviceCode(function (err, code) {
-            if (err && err.error === "http_0") { diagScreen(cb); return; }
+            if (err) { diagScreen(cb, err); return; }
             var screen = err ? errScreen(err) : UI.buildAuth(code);
             if (!err) { startAuthPolling(code); }
             if (cb) { cb(screen); } else { try { TVX().showContent(screen); } catch (e) {} }
@@ -54,7 +54,7 @@
 
 
     // DIAG: which hosts can the TV browser reach? (status 0 = no response / TLS / blocked)
-    function diagScreen(cb) {
+    function diagScreen(cb, err0) {
         var probes = [
             ["service-kp (LE X2)", "https://api.service-kp.com/v1/types"],
             ["srvkp (LE X2)", "https://api.srvkp.com/v1/types"],
@@ -74,7 +74,7 @@
         function fin(line) {
             res.push(line); left--;
             if (left === 0) {
-                var m = UI.message("Диагностика сети", res.join("{br}") + "{br}UA: " + navigator.userAgent.slice(0, 120),
+                var m = UI.message("Диагностика сети", "auth: " + (err0 && err0.error) + "{br}" + res.join("{br}") + "{br}UA: " + navigator.userAgent.slice(0, 120),
                     { button: { label: "Повторить", action: UI.actions.req("home") } });
                 try { m.pages[0].items[0].layout = "0,0,12,5"; m.pages[0].items[1].layout = "0,5,4,1"; } catch (e3) {}
                 if (cb) { cb(m); } else { try { TVX().showContent(m); } catch (e) {} }
