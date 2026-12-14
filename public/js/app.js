@@ -66,7 +66,7 @@
         var res = [], left = probes.length;
         function one(p) {
             var x, t0 = new Date().getTime();
-            try { x = new XMLHttpRequest(); x.open("GET", p[1], true); x.timeout = 15000; } catch (e) { fin(p[0] + ": open " + e); return; }
+            try { x = new XMLHttpRequest(); x.open("GET", p[1], true); x.timeout = 5000; } catch (e) { fin(p[0] + ": open " + e); return; }
             x.onreadystatechange = function () { if (x.readyState === 4) { fin(p[0] + ": " + x.status + " (" + (new Date().getTime() - t0) + " ms)"); } };
             x.ontimeout = function () { fin(p[0] + ": timeout"); };
             try { x.send(null); } catch (e2) { fin(p[0] + ": send " + e2); }
