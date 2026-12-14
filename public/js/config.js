@@ -34,11 +34,11 @@
         // OAuth2 Device-Flow client credentials.
         // Request your own pair from support@kino.pub. If you route through the
         // proxy you can instead inject these server-side and leave them blank here.
-        CLIENT_ID: "",
-        CLIENT_SECRET: "",
+        CLIENT_ID: "xbmc", // public pair from the open-source Kodi add-on quarckster/kodi.kino.pub (src/resources/lib/auth.py)
+        CLIENT_SECRET: "cgg3gtifu46urtfp2zp1nqtba0k2ezxh",
 
         // A human-readable device title reported to KinoPUB (/device/notify).
-        DEVICE_TITLE: "LG webOS (Media Station X)",
+        DEVICE_TITLE: "Philips Titan OS (Media Station X)",
         SOFTWARE: "kinopub-msx",
 
         // --- Persistent storage keys (TVXStorage / localStorage) -------------
